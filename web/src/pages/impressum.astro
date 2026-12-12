@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import { getStudio } from '../lib/content';
+const studio = await getStudio();
+---
+<Base title="Impressum" description="Impressum">
+  <h1>Impressum</h1>
+  <p>{studio.name}<br />{studio.strasse}<br />{studio.plz} {studio.ort}</p>
+  <Todo>Vertreten durch, Registergericht, HRB, USt-IdNr., Kontakt (§5 DDG)</Todo>
+</Base>

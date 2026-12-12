@@ -1,0 +1,41 @@
+---
+// Erstkontakt-Formular. Sendet an Directus (/api/items/anfragen, nur "create" für die Public-Rolle).
+// Keine Gesundheitsdaten als Pflichtfeld, kein Geburtsdatum. Spam-Schutz: Honeypot + Mindestzeit.
+interface Props { quelle: string }
+const { quelle } = Astro.props;
+---
+<form class="anfrage" method="post" action="/api/items/anfragen" data-anfrage>
+  <input type="hidden" name="quelle" value={quelle} />
+  <input type="hidden" name="gestartet" value="" data-start />
+  <label class="hp" aria-hidden="true">Bitte leer lassen <input name="website" tabindex="-1" autocomplete="off" /></label>
+  <label>Name * <input name="name" required autocomplete="name" /></label>
+  <label>E-Mail * <input name="email" type="email" required autocomplete="email" /></label>
+  <label>Telefon <input name="telefon" type="tel" autocomplete="tel" /></label>
+  <label>Nachricht <textarea name="nachricht" rows="4"></textarea></label>
+  <label><span><input type="checkbox" name="datenschutz" required /> Ich habe die <a href="/datenschutz">Datenschutzhinweise</a> gelesen. *</span></label>
+  <button type="submit">Anfrage senden</button>
+  <p role="status" data-status></p>
+</form>
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-anfrage]')) {
+    const start = form.querySelector<HTMLInputElement>('[data-start]');
+    if (start) start.value = String(Date.now());
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector('[data-status]')!;
+      const data = Object.fromEntries(new FormData(form));
+      if (data.website) return; // Honeypot
+      delete data.website;
+      data.datenschutz = 'true';
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      status.textContent = res.ok
+        ? 'Danke! Wir melden uns bei Ihnen.'
+        : 'Das hat leider nicht geklappt. Bitte rufen Sie uns an.';
+      if (res.ok) form.reset();
+    });
+  }
+</script>

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:links
+
+  caddy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Caddyfile prüfen
+        run: |
+          sed "s#/etc/caddy/redirects.caddy#$PWD/caddy/redirects.caddy#" caddy/Caddyfile > /tmp/Caddyfile
+          docker run --rm -v /tmp/Caddyfile:/tmp/Caddyfile -v "$PWD/caddy:$PWD/caddy" \
+            -e SITE_DOMAIN=example.org -e ADMIN_DOMAIN=admin.example.org -e ACME_EMAIL=x@example.org \
+            caddy:2-alpine caddy validate --config /tmp/Caddyfile --adapter caddyfile

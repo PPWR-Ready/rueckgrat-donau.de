@@ -1,0 +1,66 @@
+{
+	email {$ACME_EMAIL}
+}
+
+(sicherheit) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
+# Öffentliche Website
+{$SITE_DOMAIN} {
+	import sicherheit
+	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	encode zstd gzip
+
+	# 301-Weiterleitungen alter Adressen (Liste in redirects.caddy)
+	import /etc/caddy/redirects.caddy
+
+	# Formular-Endpunkt: nur Anfragen anlegen, sonst nichts von der API nach außen
+	@anfrage {
+		method POST
+		path /api/items/anfragen
+	}
+	handle @anfrage {
+		uri strip_prefix /api
+		reverse_proxy directus:8055
+	}
+	handle /api/* {
+		respond 404
+	}
+
+	handle {
+		root * /srv
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+
+	# Echte 404 mit Fehlerseite
+	handle_errors {
+		@404 expression {err.status_code} == 404
+		handle @404 {
+			root * /srv
+			rewrite * /404.html
+			file_server {
+				status 404
+			}
+		}
+	}
+}
+
+# www leitet auf die Hauptdomain
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+# Admin (Directus)
+{$ADMIN_DOMAIN} {
+	import sicherheit
+	reverse_proxy directus:8055
+}
