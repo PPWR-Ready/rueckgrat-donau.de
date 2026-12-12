@@ -1,0 +1,81 @@
+# Betrieb auf dem eigenen VPS. Geheimnisse stehen nur in .env auf dem Server (nie im Repo).
+name: rueckgrat
+
+services:
+  web:
+    build:
+      context: ./web
+      additional_contexts:
+        caddyconf: ./caddy
+      # Inhalte aus Directus kommen später per Build-Argument DIRECTUS_URL (öffentliche Admin-URL)
+      # und Secret directus_build_token. Bis dahin baut die Seite mit den Platzhaltern aus web/src/data.
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - directus
+
+  directus:
+    image: directus/directus:${DIRECTUS_VERSION:-11}
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://${ADMIN_DOMAIN}
+      SECRET: ${DIRECTUS_SECRET}
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD}
+      # Sicherheit
+      AUTH_PASSWORD_POLICY: /^.{12,}$/
+      AUTH_LOGIN_ATTEMPTS: 5
+      RATE_LIMITER_ENABLED: "true"
+      RATE_LIMITER_POINTS: 30
+      RATE_LIMITER_DURATION: 60
+      CORS_ENABLED: "false"
+      TELEMETRY: "false"
+      # Mail über EU-Anbieter (SMTP)
+      EMAIL_TRANSPORT: smtp
+      EMAIL_FROM: ${MAIL_FROM}
+      EMAIL_SMTP_HOST: ${SMTP_HOST}
+      EMAIL_SMTP_PORT: ${SMTP_PORT:-587}
+      EMAIL_SMTP_USER: ${SMTP_USER}
+      EMAIL_SMTP_PASSWORD: ${SMTP_PASSWORD}
+    volumes:
+      - directus_uploads:/directus/uploads
+      - ./directus/extensions:/directus/extensions
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+
+volumes:
+  caddy_data:
+  caddy_config:
+  directus_uploads:
+  pg_data:

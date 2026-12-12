@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import Anfrageformular from '../components/Anfrageformular.astro';
+import { getStudio } from '../lib/content';
+const studio = await getStudio();
+---
+<Base title="Kontakt" description="TODO">
+  <h1>Kontakt</h1>
+  <p>{studio.name}<br />{studio.strasse}<br />{studio.plz} {studio.ort}</p>
+  <h2>Öffnungszeiten</h2>
+  <ul>{studio.oeffnungszeiten.map((z) => <li>{z.tage}: {z.von}–{z.bis}</li>)}</ul>
+  <Todo>Karte erst nach Klick laden (Datenschutz).</Todo>
+  <Anfrageformular quelle="kontakt" />
+</Base>

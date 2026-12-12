@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import { getBewertung } from '../lib/content';
+const bewertung = await getBewertung();
+---
+<Base title="Fitness und Gesundheit in Donaueschingen" description="TODO Beschreibung Startseite">
+  <h1>Rückgrat Donaueschingen</h1>
+  <Todo>Einleitung von Rückgrat (eigene Texte, keine Heilversprechen)</Todo>
+  {bewertung && (
+    <p>Google-Bewertung: {bewertung.sterne.toLocaleString("de-DE")} von 5 bei {bewertung.anzahl} Bewertungen
+      (Stand {new Date(bewertung.stand).toLocaleDateString("de-DE")}, <a href={bewertung.quelle} rel="noopener">Quelle: Google</a>)</p>
+  )}
+  <p><a href="/probetraining">Probetraining vereinbaren</a></p>
+</Base>

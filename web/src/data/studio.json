@@ -1,0 +1,14 @@
+{
+  "_hinweis": "Platzhalter. Wird später aus Directus geladen (Sammlung 'studio'). Alle Werte von Rückgrat prüfen lassen.",
+  "name": "Rückgrat Donaueschingen Sport- und Gesundheitscenter GmbH",
+  "kurzname": "Rückgrat Donaueschingen",
+  "strasse": "Brigachweg 20",
+  "plz": "78166",
+  "ort": "Donaueschingen",
+  "telefon": "TODO",
+  "email": "TODO",
+  "oeffnungszeiten": [
+    { "tage": "Mo–Fr", "von": "TODO", "bis": "TODO" },
+    { "tage": "Sa–So", "von": "TODO", "bis": "TODO" }
+  ]
+}

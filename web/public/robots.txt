@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rueckgrat-donau.de/sitemap-index.xml

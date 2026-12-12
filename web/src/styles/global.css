@@ -1,0 +1,28 @@
+/* Farben und Schriften: Platzhalter, bis das Design steht. */
+:root {
+  --farbe-text: #1d1d1f;
+  --farbe-grund: #ffffff;
+  --farbe-akzent: #1f6f5c;
+  --farbe-leise: #5f6368;
+  --breite: 72rem;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--farbe-text);
+  background: var(--farbe-grund);
+  line-height: 1.6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--farbe-akzent); }
+.wrap { max-width: var(--breite); margin: 0 auto; padding: 0 1.25rem; }
+header.site { border-bottom: 1px solid #e5e5e5; }
+header.site .wrap { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding-block: 1rem; }
+nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; }
+main { padding-block: 2.5rem; min-height: 60vh; }
+footer.site { border-top: 1px solid #e5e5e5; color: var(--farbe-leise); font-size: .9rem; padding-block: 2rem; }
+.todo { background: #fff6d6; border-left: 4px solid #e0b300; padding: .75rem 1rem; }
+form.anfrage { display: grid; gap: .75rem; max-width: 32rem; }
+form.anfrage label { display: grid; gap: .25rem; }
+form.anfrage input, form.anfrage textarea, form.anfrage select { font: inherit; padding: .5rem; border: 1px solid #bbb; border-radius: 6px; }
+.hp { position: absolute; left: -10000px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem; }

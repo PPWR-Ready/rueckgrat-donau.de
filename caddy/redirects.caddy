@@ -1,0 +1,8 @@
+# Alte Adressen -> neue Seiten (301). Vor dem Umzug vollständig aus Search Console
+# und alter Sitemap ergänzen. Ziele unten sind Vorschläge und müssen geprüft werden.
+redir /kursplan /kurse permanent
+redir /einstieg /probetraining permanent
+redir /rueckgrat-system /konzept permanent
+# redir /yoga /kurse permanent
+# redir /arthrose /konzept permanent
+# redir /10er-karte /aktionen permanent
